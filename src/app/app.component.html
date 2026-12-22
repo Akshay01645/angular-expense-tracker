@@ -1,0 +1,60 @@
+<main class="page">
+  <header>
+    <p class="eyebrow">Angular 20 · TypeScript · Personal Project</p>
+    <h1>Expense Tracker</h1>
+    <p class="sub">Track spending, search expenses and see where your money goes.</p>
+  </header>
+
+  <section class="cards">
+    <article><span>Monthly budget</span><strong>₹{{ monthlyBudget | number }}</strong></article>
+    <article><span>Total spent</span><strong>₹{{ totalSpent | number }}</strong></article>
+    <article><span>Remaining</span><strong [class.negative]="remaining < 0">₹{{ remaining | number }}</strong></article>
+  </section>
+
+  <section class="panel">
+    <h2>Add expense</h2>
+    <form (ngSubmit)="addExpense()" #expenseForm="ngForm">
+      <input name="title" placeholder="Title, e.g. Groceries" [(ngModel)]="form.title" required>
+      <select name="category" [(ngModel)]="form.category">
+        <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+      </select>
+      <input name="amount" type="number" min="1" placeholder="Amount (₹)" [(ngModel)]="form.amount" required>
+      <input name="date" type="date" [(ngModel)]="form.date" required>
+      <button type="submit" [disabled]="expenseForm.invalid">Add</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2>Expenses</h2>
+      <input type="search" placeholder="Search expenses" [(ngModel)]="search">
+      <select [(ngModel)]="categoryFilter">
+        <option>All</option>
+        <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let expense of filtered">
+            <td>{{ expense.title }}</td>
+            <td><span class="badge">{{ expense.category }}</span></td>
+            <td>{{ expense.date }}</td>
+            <td>₹{{ expense.amount | number }}</td>
+            <td><button class="delete" type="button" (click)="deleteExpense(expense.id)">Delete</button></td>
+          </tr>
+          <tr *ngIf="!filtered.length"><td colspan="5" class="empty">No expenses found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Spending by category</h2>
+    <div class="category" *ngFor="let category of categories">
+      <div class="row"><span>{{ category }}</span><strong>₹{{ categoryTotal(category) | number }} · {{ categoryPercent(category) }}%</strong></div>
+      <div class="bar"><div [style.width.%]="categoryPercent(category)"></div></div>
+    </div>
+  </section>
+</main>
